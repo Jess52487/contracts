@@ -667,15 +667,21 @@ admin proposal stored as a bare `Address` before this upgrade, `accept_admin`
 and `cancel_admin_proposal` will fail to decode the old entry and trap.
 **Migration procedure:**
 
-1. Before upgrading: either complete or cancel any outstanding proposal using
-   the old code.
+1. Before upgrading, use only methods present in the old interface. If the
+   nominee can authorize the change, complete the proposal with
+   `accept_admin(pending_admin)`. The old interface has no
+   `cancel_admin_proposal()` method. If the nominee cannot accept, the current
+   admin can call the old one-step `set_admin(recovery_admin)` method; it
+   replaces the admin and clears the pending slot.
 2. Upload the new WASM and call `upgrade` + `migrate`.
 3. Issue a fresh `propose_admin` if rotation was intended.
 
-If completing the old proposal before upgrade is not possible, call
-`set_admin(new_admin)` after the upgrade to bypass the broken proposal slot —
-`set_admin` removes `PendingAdmin` before writing the new admin, clearing the
-corrupt entry.
+If the old pending slot could not be cleared before upgrading, do not call
+`accept_admin` or `cancel_admin_proposal()` against the incompatible stored
+value. The new one-step `set_admin(new_admin)` remains an explicit recovery
+fallback: it removes `PendingAdmin` without decoding it before writing the new
+admin. Verify the recovery address carefully because this bypasses the
+two-step rotation flow.
 
 - **`lease_status` (fixes #215)** returns a `LeaseStatus` enum with three
   variants:

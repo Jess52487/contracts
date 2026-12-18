@@ -441,12 +441,17 @@ requested range, advance `start` and paginate to retrieve more results.
 
 | Key | Storage | Value | TTL |
 |---|---|---|---|
-| `Resource(id)` | persistent | `Resource` | bumped to 30 days on every write |
+| `Resource(id)` | persistent | `Resource` | extended to 30 days on writes and successful `load` calls, including `get` / `get_owner` |
 | `Index(i)` | persistent | resource id (insertion order) | bumped to 30 days on write |
 | `PendingOwner(id)` | persistent | `Address` (proposed new owner) | bumped to 30 days on write |
 | `Count` | instance | `u32`, monotonic | instance bumped on write |
 | `Admin` | instance | `Address` | — |
 | `Version` | instance | `String` | — |
+
+`get` and `get_owner` share the `load` path, which extends the resource TTL
+when it falls below the threshold; mutation entrypoints using `load` do the
+same. Discovery reads `list`, `list_ids`, and `exists` access storage directly
+and do not extend `Resource(id)` TTL.
 
 ### XDR compatibility and layout stability
 

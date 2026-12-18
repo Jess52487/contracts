@@ -601,7 +601,7 @@ A pending admin proposal is accepted while `ledger.sequence() <= deadline`; afte
 | `admin()` | — | `Address` | `NotInitialised` |
 | `set_admin(new_admin)` | Admin | `()` | `NotInitialised` |
 | `propose_admin(pending_admin)` | Admin | `()` — no-op if `pending_admin` equals the current admin (`AlreadyAdmin`) or the already-pending admin (`AlreadyPendingAdmin`) (#213) | `NotInitialised`, `AlreadyAdmin`, `AlreadyPendingAdmin` |
-| `accept_admin(pending_admin)` | Pending admin | `()` | `NotInitialised`, `NoPendingAdmin`, `NotPendingAdmin`, `AdminProposalExpired` |
+| `accept_admin(pending_admin)` | Pending admin | `()` | `NoPendingAdmin` (no proposal, including before `init`), `NotPendingAdmin` (wrong nominee), `AdminProposalExpired` (deadline passed) |
 | `cancel_admin_proposal()` | Admin | `()` | `NotInitialised`, `NoPendingProposal` |
 | `pending_admin()` | — | `Option<Address>` | — |
 | `pending_admin_proposal()` | — | `Option<PendingAdminProposal>` — includes the acceptance deadline (#211) | — |
